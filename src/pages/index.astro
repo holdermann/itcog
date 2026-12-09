@@ -1,0 +1,176 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+
+const trips = await getCollection('trips', ({ data }) => !data.draft);
+const bySlug = Object.fromEntries(trips.map(t => [t.id.replace(/\.md$/, ''), t]));
+const hero = bySlug['the-matterhorn']?.data.heroImage || '';
+const pillars = [
+  { href: '/ski/', label: 'Ski', sub: 'Wasatch powder to sail-to-ski Norway', img: bySlug['haute-route']?.data.heroImage },
+  { href: '/climb/', label: 'Climb', sub: 'The Matterhorn, Mont Blanc, the Tetons', img: bySlug['the-matterhorn']?.data.heroImage },
+  { href: '/seven-summits/', label: 'Seven Summits', sub: 'A multi-year partnership', img: bySlug['denali']?.data.heroImage },
+  { href: '/rock-climbing/', label: 'Rock', sub: 'Moab towers to Dolomite limestone', img: bySlug['moab-rock-climbing']?.data.heroImage },
+];
+const featuredSlugs = ['sail-to-ski-the-svalbard', 'valdez', 'ski-denali', 'the-matterhorn', 'denali', 'moab-rock-climbing'];
+const featured = featuredSlugs.map(s => bySlug[s]).filter(Boolean);
+const slugOf = (t) => '/itinerary/' + t.id.replace(/\.md$/, '') + '/';
+const steps = [
+  { x: 60,  y: 168, label: 'First tour',   sub: 'Wasatch',        href: '/ski/' },
+  { x: 200, y: 140, label: 'Avalanche L1', sub: 'Skills',         href: '/itinerary/utah-backcountry-ski-guides/' },
+  { x: 340, y: 104, label: 'Big terrain',  sub: 'Valdez · Haute', href: '/itinerary/valdez/' },
+  { x: 480, y: 66,  label: 'Expedition',   sub: 'Denali',         href: '/itinerary/denali/' },
+  { x: 620, y: 34,  label: 'The objective', sub: 'Vinson · Everest', href: '/seven-summits/' },
+];
+---
+<Base title="In the Company of Guides — IFMGA Certified Mountain Guides" description="Backcountry ski, alpine climbing, and Seven Summits expeditions with IFMGA certified guides. Boutique, partnership-driven trips built around your life — not a brochure date.">
+  <div class="hero hp-hero">
+    <div class="ph" data-photo="HERO — brand image">
+      {hero && <img src={hero} alt="Skiers below the Matterhorn with an IFMGA guide" loading="eager" fetchpriority="high" onerror="this.remove()" />}
+    </div>
+    <div class="hero-text wrap">
+      <div class="crumb">IFMGA Certified Mountain Guides · Est. Salt Lake City</div>
+      <h1>Climbing is personal.<br />Your guide service should be, too.</h1>
+      <div class="hero-sub">Backcountry ski, alpine climbing, and Seven Summits expeditions — built around your life, not a brochure date.</div>
+      <div class="hp-cta-row">
+        <a class="hp-btn" href="/trips/">Find your trip</a>
+        <a class="hp-btn ghost" href="#request">Request a call</a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Pillars -->
+    <section class="wrap">
+      <div class="eyebrow">Choose Your Line</div>
+      <h2>Four ways into the mountains</h2>
+      <div class="pillar-grid">
+        {pillars.map(p => (
+          <a class="pillar" href={p.href}>
+            <div class="ph">{p.img && <img src={p.img} alt="" loading="lazy" onerror="this.remove()" />}</div>
+            <div class="pillar-body"><b>{p.label}</b><span>{p.sub}</span></div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- SIGNATURE: the progression line -->
+    <section class="prog-band">
+      <div class="wrap">
+        <div class="eyebrow" style="color:var(--ice)">The ITCOG Method</div>
+        <h2 style="color:#fff">Big objectives are built, not booked.</h2>
+        <p class="prog-lede">Every climber who stands on an Antarctic summit got there through deliberate seasons, not luck. We map the line from your first tour to your defining objective — and climb every stage of it with you.</p>
+        <ol class="prog-list">
+          {steps.map(s => (
+            <li><a href={s.href}><b>{s.label}</b><span>{s.sub}</span></a></li>
+          ))}
+        </ol>
+        <div class="prog-card">
+          <svg viewBox="0 0 700 210" role="img" aria-label="The progression from a first backcountry tour to a major expedition objective.">
+            <path d="M40 180 L60 168 L200 140 L340 104 L480 66 L620 34 L668 24" fill="none" stroke="#7da7cf" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="1 0" />
+            {steps.map(s => (
+              <a href={s.href}>
+                <circle cx={s.x} cy={s.y} r="9" fill="#053769" stroke="#e4eef4" stroke-width="2" />
+                <text x={s.x} y={s.y + 28} text-anchor="middle" font-family="Barlow,system-ui" font-size="12.5" font-weight="600" fill="#fff">{s.label}</text>
+                <text x={s.x} y={s.y + 44} text-anchor="middle" font-family="Barlow,system-ui" font-size="10.5" fill="#9fb9cf">{s.sub}</text>
+              </a>
+            ))}
+          </svg>
+        </div>
+        <p class="prog-foot">The same lead guide from your first skin track to your summit photo. <a href="/seven-summits/">See how the Seven Summits journey works →</a></p>
+      </div>
+    </section>
+
+    <!-- Proof: Jenn -->
+    <section class="wrap">
+      <div class="jenn">
+        <div class="jenn-body">
+          <div class="eyebrow">Proof, Not Promises</div>
+          <h2>She wasn't a climber either.</h2>
+          <p>Jenn Drummond was a mom of seven in her early forties when a near-fatal accident reordered her life. Four years later she became the <strong>first woman in history to complete the Seven Second Summits</strong> — with our founder Todd Passey on the rope for her three hardest peaks: Tyree, Logan, and Sumantri.</p>
+          <p class="jenn-cta"><a href="/itinerary/mount-tyree/">Read about the Tyree expedition →</a></p>
+        </div>
+        <div class="ph" data-photo="PHOTO — Jenn & Todd, Tyree">{bySlug['mount-tyree']?.data.heroImage && <img src={bySlug['mount-tyree'].data.heroImage} alt="Mount Tyree expedition, Antarctica" loading="lazy" onerror="this.remove()" />}</div>
+      </div>
+    </section>
+
+    <!-- Featured trips -->
+    <section class="wrap">
+      <div class="eyebrow">Where Next</div>
+      <h2>Featured trips</h2>
+      <div class="rel-grid hp-feat">
+        {featured.map(t => (
+          <a class="rel" href={slugOf(t)}>
+            <div class="ph ph-light">{t.data.heroImage && <img src={t.data.heroImage} alt="" loading="lazy" onerror="this.remove()" />}</div>
+            <div class="rel-body">
+              <b>{t.data.title}</b>
+              <span>{[t.data.durationDays && t.data.durationDays + ' days', t.data.priceFrom && 'from $' + t.data.priceFrom.toLocaleString()].filter(Boolean).join(' · ')}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Name story -->
+    <section class="name-band">
+      <div class="wrap">
+        <h2>Why “In the Company of Guides”?</h2>
+        <p>We know our name is long. We chose it on purpose — because the company you keep in the mountains is everything. You don't just hire a guide here. You join a team that's invested in your success, season after season.</p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <LeadForm tripTitle="your next objective" />
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  .hp-hero .ph{aspect-ratio:16/9;min-height:430px}
+  .hp-cta-row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .hp-btn{font-family:var(--utility);font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--rust);color:#fff;text-decoration:none;padding:14px 22px;border-radius:4px}
+  .hp-btn:hover{background:var(--rust-dk)}
+  .hp-btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.6)}
+  .hp-btn.ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+  main > section.wrap, main > div.wrap{padding-top:10px}
+
+  .pillar-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+  @media(min-width:880px){.pillar-grid{grid-template-columns:repeat(4,1fr)}}
+  .pillar{position:relative;display:block;border-radius:6px;overflow:hidden;text-decoration:none;border:1px solid var(--line);background:#fff}
+  .pillar .ph{aspect-ratio:4/5}
+  .pillar-body{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(3,30,58,.92))}
+  .pillar-body b{display:block;font-family:var(--display);font-weight:700;font-size:26px;text-transform:uppercase;color:#fff;line-height:1}
+  .pillar-body span{font-family:var(--utility);font-size:12.5px;color:var(--ice)}
+
+  .prog-band{background:var(--massif);margin-top:54px;padding:46px 0 40px}
+  .prog-lede{color:#c6d3dc;max-width:720px;font-size:17px;margin-top:6px}
+  .prog-list{list-style:none;margin:24px 0 4px;padding:0;position:relative}
+  .prog-list::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:#7da7cf}
+  .prog-list li{position:relative;padding:0 0 18px 34px}
+  .prog-list li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--massif);border:2px solid var(--ice)}
+  .prog-list a{text-decoration:none}
+  .prog-list b{display:block;font-family:var(--display);font-weight:600;font-size:20px;text-transform:uppercase;color:#fff;line-height:1.05}
+  .prog-list span{font-family:var(--utility);font-size:13px;color:#9fb9cf}
+  .prog-card{display:none}
+  @media(min-width:760px){.prog-card{display:block}.prog-list{display:none}}
+  .prog-card{background:rgba(228,238,244,.06);border:1px solid rgba(228,238,244,.18);border-radius:6px;padding:18px 8px 6px;margin-top:22px}
+  .prog-card svg{width:100%;height:auto;display:block}
+  .prog-card a circle{transition:fill .15s}
+  .prog-card a:hover circle,.prog-card a:focus circle{fill:var(--rust)}
+  .prog-foot{font-family:var(--utility);font-size:14px;color:#9fb9cf;margin-top:14px}
+  .prog-foot a{color:#fff;text-decoration:none;border-bottom:2px solid var(--rust);padding-bottom:2px}
+
+  .jenn{display:grid;gap:18px;margin-top:54px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+  @media(min-width:820px){.jenn{grid-template-columns:1.1fr 1fr}}
+  .jenn-body{padding:28px 24px}
+  .jenn .ph{min-height:260px}
+  .jenn p{max-width:560px;margin-top:10px}
+  .jenn-cta a{font-family:var(--utility);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--massif);text-decoration:none;border-bottom:2px solid var(--rust);padding-bottom:2px}
+
+  .hp-feat{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:880px){.hp-feat{grid-template-columns:repeat(3,1fr)}}
+
+  .name-band{background:var(--ice);margin-top:54px;padding:42px 0}
+  .name-band h2{color:var(--massif)}
+  .name-band p{max-width:680px;font-size:18px}
+</style>

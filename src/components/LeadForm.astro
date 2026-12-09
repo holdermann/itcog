@@ -1,0 +1,47 @@
+---
+const { tripTitle = 'this trip' } = Astro.props;
+---
+<section id="request">
+  <div class="eyebrow">No Booking Forms. A Conversation.</div>
+  <h2>Request a callback about {tripTitle}</h2>
+  <div class="form-card">
+    <form class="form-grid" method="POST" action="/api/lead" data-lead-form>
+      <input type="hidden" name="trip" value={tripTitle} />
+      <input type="hidden" name="page" value={Astro.url.pathname} />
+      <div><label for="f-name">Name</label><input type="text" id="f-name" name="name" autocomplete="name" required /></div>
+      <div><label for="f-email">Email</label><input type="email" id="f-email" name="email" autocomplete="email" required /></div>
+      <div><label for="f-phone">Phone (optional)</label><input type="tel" id="f-phone" name="phone" autocomplete="tel" /></div>
+      <div><label for="f-topic">Topic of interest</label>
+        <select id="f-topic" name="topic">
+          <option>This trip</option><option>Other trips</option><option>Training &amp; preparation</option><option>Private / custom trip</option>
+        </select>
+      </div>
+      <div class="span2"><label for="f-dates">Dates of interest</label><input type="text" id="f-dates" name="dates_of_interest" placeholder="e.g. April 2027, flexible" /></div>
+      <div class="span2"><label for="f-msg">Tell us about your experience</label><textarea id="f-msg" name="message" rows="4"></textarea></div>
+      <div class="span2 check"><input type="checkbox" id="f-news" name="newsletter" /><label for="f-news" style="margin:0;letter-spacing:.04em;text-transform:none;font-weight:500;font-size:14px">Send me trip reports and new departures</label></div>
+      <div class="span2"><div class="cf-turnstile" data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ''}></div></div>
+      <div class="span2"><button class="submit" type="submit">Request my callback</button></div>
+    </form>
+    <p class="form-note" data-lead-status>A certified guide reads every request — not a sales team. We typically reply within one business day.</p>
+  </div>
+</section>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  document.querySelectorAll('[data-lead-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.querySelector('[data-lead-status]');
+      const params = new URLSearchParams(location.search);
+      const data = Object.fromEntries(new FormData(form));
+      data.utm = Object.fromEntries([...params].filter(([k]) => k.startsWith('utm_')));
+      data.referrer = document.referrer;
+      try {
+        const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        status.textContent = r.ok ? 'Got it — a guide will be in touch within one business day.' : 'Something went wrong sending your request. Email todd@inthecompanyofguides.com and we will reply directly.';
+        if (r.ok) form.reset();
+      } catch {
+        status.textContent = 'Something went wrong sending your request. Email todd@inthecompanyofguides.com and we will reply directly.';
+      }
+    });
+  });
+</script>

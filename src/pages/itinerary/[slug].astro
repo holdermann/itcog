@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import LeadForm from '../../components/LeadForm.astro';
+
+export async function getStaticPaths() {
+  const trips = await getCollection('trips', ({ data }) => !data.draft);
+  return trips.map((trip) => ({ params: { slug: trip.id.replace(/\.md$/, '') }, props: { trip, all: trips } }));
+}
+const { trip, all } = Astro.props;
+const d = trip.data;
+const { Content } = await render(trip);
+const related = all.filter(t => t.id !== trip.id && t.data.tripType === d.tripType).slice(0, 3);
+const hubName = { 'ski': 'Ski', 'climb': 'Climb', 'seven-summits': 'Seven Summits', 'rock-climbing': 'Rock Climbing', 'trek': 'Trek' }[d.tripType];
+const slugOf = (t) => '/itinerary/' + t.id.replace(/\.md$/, '') + '/';
+---
+<Base title={d.seoTitle || d.title} description={d.description} priceFrom={d.priceFrom}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'TouristTrip',
+      name: d.title, description: d.description,
+      provider: { '@type': 'Organization', name: 'In the Company of Guides', url: 'https://inthecompanyofguides.com' },
+      ...(d.priceFrom ? { offers: { '@type': 'Offer', price: String(d.priceFrom), priceCurrency: 'USD' } } : {}),
+    })} />
+  </Fragment>
+
+  <div class="hero">
+    <div class="ph" data-photo={'HERO — ' + d.title}>
+      {d.heroImage && <img src={d.heroImage} alt={d.title} loading="eager" fetchpriority="high" onerror="this.remove()" />}
+    </div>
+    <div class="hero-text wrap">
+      <div class="crumb"><a href={'/' + d.tripType + '/'}>{hubName}</a>{d.destinations[0] && <> / <a href={'/destinations/' + d.destinations[0] + '/'}>{d.destinations[0]}</a></>}</div>
+      <h1>{d.title}</h1>
+      {d.description && <div class="hero-sub">{d.description.split('.')[0]}.</div>}
+    </div>
+  </div>
+
+  <div class="facts" aria-label="Trip facts">
+    <div class="facts-row">
+      {d.durationDays && <div class="fact"><span>Duration</span><b>{d.durationDays} Days</b></div>}
+      {d.season && <div class="fact"><span>Season</span><b>{d.season}</b></div>}
+      {d.groupSize && <div class="fact"><span>Group size</span><b>Up to {d.groupSize}</b></div>}
+      {d.activities[0] && <div class="fact"><span>Activity</span><b>{d.activities[0]}</b></div>}
+      {d.priceFrom && <div class="fact"><span>From</span><b>${d.priceFrom.toLocaleString()} pp</b></div>}
+    </div>
+  </div>
+
+  <main class="wrap">
+    <article class="trip-body">
+      <Content />
+    </article>
+
+    {d.gallery.length > 0 && (
+      <section>
+        <div class="eyebrow">In Pictures</div>
+        <h2>Gallery</h2>
+        <div class="gal">
+          {d.gallery.map((g, i) => <div class="ph"><img src={g} alt={d.title + ' — photo ' + (i + 1)} loading="lazy" onerror="this.remove()" /></div>)}
+        </div>
+      </section>
+    )}
+
+    {related.length > 0 && (
+      <section>
+        <div class="eyebrow">Keep Exploring</div>
+        <h2>Related trips</h2>
+        <div class="rel-grid">
+          {related.map(r => (
+            <a class="rel" href={slugOf(r)}>
+              <div class="ph ph-light">{r.data.heroImage && <img src={r.data.heroImage} alt="" loading="lazy" onerror="this.remove()" />}</div>
+              <div class="rel-body"><b>{r.data.title}</b><span>{r.data.destinations.join(', ')}</span></div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <LeadForm tripTitle={d.title} />
+  </main>
+</Base>
+
+<style is:global>
+  .trip-body h2{font-family:var(--display);font-weight:700;font-size:30px;text-transform:uppercase;letter-spacing:.02em;color:var(--black);margin:44px 0 14px}
+  .trip-body h3{font-family:var(--utility);font-weight:600;font-size:16px;letter-spacing:.04em;color:var(--massif);margin:22px 0 6px}
+  .trip-body p{margin:12px 0;max-width:760px}
+  .trip-body ul{margin:10px 0 10px 22px}
+  .trip-body li{padding:4px 0}
+</style>

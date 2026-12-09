@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const hubs = [
+    { hub: 'ski', name: 'Backcountry Ski Trips', lede: 'Guided backcountry skiing and ski mountaineering — from Wasatch powder days to sail-to-ski Norway and Antarctic descents.' },
+    { hub: 'climb', name: 'Alpine Climbing', lede: 'Guided alpine climbing with IFMGA certified guides — the Matterhorn, Mont Blanc, the Tetons, and beyond.' },
+    { hub: 'seven-summits', name: 'Seven Summits Expeditions', lede: 'Guided expeditions to the highest peak on every continent — built as a multi-year partnership, not a brochure date.' },
+    { hub: 'rock-climbing', name: 'Guided Rock Climbing', lede: 'Desert towers in Moab, Cottonwood granite, Red Rocks sandstone, and the limestone of Europe.' },
+    { hub: 'trek', name: 'Guided Treks', lede: 'Everest Base Camp and the Langtang Valley — the walking gateway to the high Himalaya.' },
+  ];
+  const trips = await getCollection('trips', ({ data }) => !data.draft);
+  return hubs.map(h => ({ params: { hub: h.hub }, props: { ...h, trips: trips.filter(t => t.data.tripType === h.hub) } }));
+}
+const { name, lede, trips } = Astro.props;
+const slugOf = (t) => '/itinerary/' + t.id.replace(/\.md$/, '') + '/';
+---
+<Base title={name + ' — In the Company of Guides'} description={lede}>
+  <main class="wrap" style="padding-top:44px">
+    <div class="eyebrow">In the Company of Guides</div>
+    <h1 style="color:var(--black);font-size:clamp(34px,6vw,54px)">{name}</h1>
+    <p class="lede" style="margin-top:14px">{lede}</p>
+    <section>
+      <div class="rel-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+        {trips.map(t => (
+          <a class="rel" href={slugOf(t)}>
+            <div class="ph ph-light">{t.data.heroImage && <img src={t.data.heroImage} alt="" loading="lazy" onerror="this.remove()" />}</div>
+            <div class="rel-body">
+              <b>{t.data.title}</b>
+              <span>{[t.data.durationDays && t.data.durationDays + ' days', t.data.priceFrom && 'from $' + t.data.priceFrom.toLocaleString()].filter(Boolean).join(' · ')}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
